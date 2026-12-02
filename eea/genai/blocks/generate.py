@@ -5,6 +5,7 @@ import uuid as uuid_mod
 from eea.genai.core.agent import AgentDeps
 from eea.genai.core.utils import get_executor
 from eea.genai.blocks.sanitizers import sanitize_block
+from eea.genai.blocks.settings import require_blocks_ai_enabled
 
 
 def generate_blocks(user_request, context=None, request=None, properties=None):
@@ -12,6 +13,7 @@ def generate_blocks(user_request, context=None, request=None, properties=None):
 
     Uses the ZCML-registered 'blocks_generator' agent (overridable via control panel).
     """
+    require_blocks_ai_enabled()
     result = get_executor().run_with_agent(
         "blocks_generator",
         user_prompt=user_request,
@@ -24,6 +26,7 @@ def generate_block(
     user_request, block_type=None, context=None, request=None, properties=None
 ):
     """Generate a single Volto block using agents."""
+    require_blocks_ai_enabled()
     prompt = user_request
     if block_type:
         prompt = f"{user_request}\n\nBlock type: {block_type}"

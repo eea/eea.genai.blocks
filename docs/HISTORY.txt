@@ -1,6 +1,19 @@
 Changelog
 =========
 
+1.1-dev0 - (unreleased)
+---------------------------
+* Feature: contribute a block AI toggle to the shared GenAI controlpanel and
+  expose the generation-capable block types from the registered block
+  knowledge, so the editor offers AI only where the backend supports it.
+* Change: refuse ``@llm-generate-blocks`` and ``@llm-rewrite-blocks`` with 403
+  when the GenAI master switch or the block toggle is off, instead of failing
+  with 500 inside the agent.
+* Change: block AI is enabled by default once the add-on is installed, which is
+  the act that opts in; the toggle defaults to off while the profile records
+  are missing, and the global GenAI switch still gates every call.
+* Add: uninstall profile removing the block AI registry record.
+
 1.0 - (2026-05-21)
 ------------------
 - Initial release

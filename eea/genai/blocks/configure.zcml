@@ -9,6 +9,13 @@
     <include package="eea.genai.core" file="meta.zcml" />
     <include package=".restapi" />
 
+    <!-- Controlpanel section: block AI feature flag + compatible block types -->
+    <utility
+        name="blocks"
+        factory=".settings.BlocksAISettingsSection"
+        provides="eea.genai.core.interfaces.IGenAISettingsSection"
+    />
+
     <!-- Block knowledge registrations -->
 
     <genai:blockKnowledge
