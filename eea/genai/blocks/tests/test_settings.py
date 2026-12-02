@@ -24,6 +24,7 @@ from eea.genai.blocks.settings import (
     get_compatible_block_types,
     is_blocks_ai_enabled,
     require_blocks_ai_enabled,
+    settings_installed,
 )
 from eea.genai.core.errors import AgentDisabled
 from eea.genai.core.interfaces import IGenAISettings, IGenAISettingsSection
@@ -105,11 +106,11 @@ class TestBlocksAISettings(unittest.TestCase):
             default_fields.index("blocks_ai_enabled"),
         )
 
-    def test_toggle_defaults_to_off(self):
-        self.assertIs(self._settings().blocks_ai_enabled, False)
+    def test_toggle_defaults_to_on_once_installed(self):
+        self.assertTrue(settings_installed())
+        self.assertIs(self._settings().blocks_ai_enabled, True)
 
     def test_public_settings_expose_the_flag_and_the_block_types(self):
-        self._settings().blocks_ai_enabled = True
         self.assertEqual(
             get_public_settings()["features"]["blocks"],
             {
@@ -137,9 +138,16 @@ class TestBlocksAISettings(unittest.TestCase):
         self.assertTrue(is_blocks_ai_enabled())
         require_blocks_ai_enabled()
 
-    def test_registry_defaults_keep_block_ai_disabled(self):
-        # The master switch defaults to on, the block toggle to off, so a
-        # freshly installed add-on offers no AI until an admin opts in.
+    def test_installing_the_addon_enables_block_ai(self):
+        self.assertTrue(is_blocks_ai_enabled())
+        require_blocks_ai_enabled()
+
+    def test_missing_records_keep_the_feature_off(self):
+        # Package imported, profile never applied: the toggle defaults to on,
+        # so the section must not report itself enabled without its records.
+        del self.registry.records[f"{GENAI_SETTINGS_PREFIX}.blocks_ai_enabled"]
+        self.assertFalse(settings_installed())
         self.assertFalse(is_blocks_ai_enabled())
+        self.assertFalse(BlocksAISettingsSection().get_public_settings()["enabled"])
         with self.assertRaises(AgentDisabled):
             require_blocks_ai_enabled()

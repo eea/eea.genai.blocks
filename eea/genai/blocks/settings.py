@@ -1,16 +1,21 @@
 """Block AI settings; the shared GenAI controlpanel section contract."""
 
 from plone.autoform import directives
+from plone.registry.interfaces import IRegistry
 from plone.supermodel import model
 from zope import schema
-from zope.component import getUtilitiesFor
+from zope.component import getUtilitiesFor, queryUtility
 from zope.interface import implementer
 
 from eea.genai.blocks import EEAMessageFactory as _
 from eea.genai.blocks.interfaces import IBlockKnowledge
 from eea.genai.core.errors import AgentDisabled
 from eea.genai.core.interfaces import IGenAISettingsSection
-from eea.genai.core.settings import get_settings_value, is_enabled
+from eea.genai.core.settings import (
+    GENAI_SETTINGS_PREFIX,
+    get_settings_value,
+    is_enabled,
+)
 
 
 class IBlocksAISettings(model.Schema):
@@ -23,17 +28,28 @@ class IBlocksAISettings(model.Schema):
         title=_("Enable block AI features"),
         description=_(
             "Allow generating and rewriting Volto blocks from the block editor. "
-            "The global GenAI switch must also be enabled."
+            "On by default once this add-on is installed; the global GenAI "
+            "switch must also be enabled."
         ),
-        default=False,
+        default=True,
         required=False,
+    )
+
+
+def settings_installed():
+    """False while the profile records are missing, e.g. a dev checkout."""
+    registry = queryUtility(IRegistry)
+    return registry is not None and (
+        f"{GENAI_SETTINGS_PREFIX}.blocks_ai_enabled" in registry.records
     )
 
 
 def is_blocks_ai_enabled():
     """The master and the block switch must both allow generation."""
-    return is_enabled() and bool(
-        get_settings_value(IBlocksAISettings, "blocks_ai_enabled")
+    return (
+        is_enabled()
+        and settings_installed()
+        and bool(get_settings_value(IBlocksAISettings, "blocks_ai_enabled"))
     )
 
 
@@ -60,8 +76,6 @@ class BlocksAISettingsSection:
 
     def get_public_settings(self):
         return {
-            "enabled": bool(
-                get_settings_value(self.schema, "blocks_ai_enabled")
-            ),
+            "enabled": is_blocks_ai_enabled(),
             "compatible_block_types": get_compatible_block_types(),
         }
