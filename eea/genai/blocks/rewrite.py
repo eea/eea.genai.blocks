@@ -5,6 +5,7 @@ import json
 from eea.genai.core.agent import AgentDeps
 from eea.genai.core.utils import get_executor
 from eea.genai.blocks.sanitizers import sanitize_block
+from eea.genai.blocks.settings import require_blocks_ai_enabled
 
 
 DEFAULT_STYLE = "clearer, more concise, and more accessible"
@@ -12,6 +13,7 @@ DEFAULT_STYLE = "clearer, more concise, and more accessible"
 
 def rewrite_blocks(blocks, style=None, context=None, request=None):
     """Rewrite text content in multiple blocks using agents."""
+    require_blocks_ai_enabled()
     prompt = (
         f"Rewrite the text content in these blocks:\n{json.dumps(blocks, indent=2)}"
     )
@@ -30,6 +32,7 @@ def rewrite_blocks(blocks, style=None, context=None, request=None):
 
 def rewrite_block(block, style=None, context=None, request=None):
     """Rewrite text content in a single block using agents."""
+    require_blocks_ai_enabled()
     prompt = f"Rewrite the text content in this block:\n{json.dumps(block, indent=2)}"
     if style:
         prompt += f"\n\nThe rewrite style must be: {style}."

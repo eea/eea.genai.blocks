@@ -7,6 +7,7 @@ from plone.restapi.deserializer import json_body
 from plone.restapi.services import Service
 
 from eea.genai.blocks.generate import generate_block, generate_blocks
+from eea.genai.core.errors import AgentDisabled
 
 logger = logging.getLogger("eea.genai.blocks")
 
@@ -78,6 +79,9 @@ class LLMGenerateBlocksPost(Service):
                 context=self.context,
                 request=self.request,
             )
+        except AgentDisabled as exc:
+            self.request.response.setStatus(403)
+            return {"error": str(exc)}
         except Exception as exc:
             logger.exception("Block generation failed")
             self.request.response.setStatus(500)

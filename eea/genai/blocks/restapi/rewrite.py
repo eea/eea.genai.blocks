@@ -6,6 +6,7 @@ import logging
 from plone.restapi.services import Service
 
 from eea.genai.blocks.rewrite import rewrite_block, rewrite_blocks
+from eea.genai.core.errors import AgentDisabled
 
 logger = logging.getLogger("eea.genai.blocks")
 
@@ -63,6 +64,9 @@ class LLMRewriteBlocksPost(Service):
                     context=self.context,
                     request=self.request,
                 )
+            except AgentDisabled as exc:
+                self.request.response.setStatus(403)
+                return {"error": str(exc)}
             except Exception as exc:
                 logger.exception("Single block rewriting failed")
                 self.request.response.setStatus(500)
@@ -84,6 +88,9 @@ class LLMRewriteBlocksPost(Service):
                 context=self.context,
                 request=self.request,
             )
+        except AgentDisabled as exc:
+            self.request.response.setStatus(403)
+            return {"error": str(exc)}
         except Exception as exc:
             logger.exception("Block rewriting failed")
             self.request.response.setStatus(500)
