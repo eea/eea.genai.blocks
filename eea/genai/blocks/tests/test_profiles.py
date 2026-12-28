@@ -24,9 +24,11 @@ class TestProfiles(unittest.TestCase):
         )
 
     def test_install_profile_ships_the_settings_records(self):
-        records = ElementTree.parse(
-            self.package / "profiles/default/registry.xml"
-        ).getroot().find("records")
+        records = (
+            ElementTree.parse(self.package / "profiles/default/registry.xml")
+            .getroot()
+            .find("records")
+        )
         self.assertEqual(
             records.get("interface"), "eea.genai.blocks.settings.IBlocksAISettings"
         )
@@ -36,9 +38,11 @@ class TestProfiles(unittest.TestCase):
         self.assertIsNone(records.get("remove"))
 
     def test_uninstall_profile_removes_the_settings_records(self):
-        records = ElementTree.parse(
-            self.package / "profiles/uninstall/registry.xml"
-        ).getroot().find("records")
+        records = (
+            ElementTree.parse(self.package / "profiles/uninstall/registry.xml")
+            .getroot()
+            .find("records")
+        )
         self.assertEqual(
             records.get("interface"), "eea.genai.blocks.settings.IBlocksAISettings"
         )

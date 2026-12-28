@@ -51,9 +51,7 @@ class TestBlocksAISettings(unittest.TestCase):
         self.sm = getGlobalSiteManager()
         self.registry = Registry()
         self.registry.registerInterface(IGenAISettings)
-        self.registry.registerInterface(
-            IBlocksAISettings, prefix=GENAI_SETTINGS_PREFIX
-        )
+        self.registry.registerInterface(IBlocksAISettings, prefix=GENAI_SETTINGS_PREFIX)
         self.sm.registerUtility(self.registry, IRegistry)
         self.addCleanup(self.sm.unregisterUtility, self.registry, IRegistry)
         self.section = BlocksAISettingsSection()
@@ -87,9 +85,7 @@ class TestBlocksAISettings(unittest.TestCase):
         self.assertIn("blocks_ai_enabled", get_controlpanel_schema())
         # No fieldset: the toggle belongs to the default fields, not a group.
         self.assertFalse(
-            get_controlpanel_schema().queryTaggedValue(
-                "plone.supermodel.fieldsets", []
-            )
+            get_controlpanel_schema().queryTaggedValue("plone.supermodel.fieldsets", [])
         )
 
     def test_toggle_sits_in_the_default_fieldset_after_the_master_switch(self):
