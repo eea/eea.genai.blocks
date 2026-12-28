@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.1-dev0 - (unreleased)
+1.1 - (2026-12-28)
 ---------------------------
 * Feature: contribute a block AI toggle to the shared GenAI controlpanel and
   expose the generation-capable block types from the registered block
